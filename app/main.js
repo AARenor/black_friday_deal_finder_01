@@ -3,7 +3,7 @@ const [{ deals, sources, checkedAt, comparisons = [] }, logic] = await Promise.a
   import('./data.js'),
   import('./logic.js'),
 ]);
-const { enrich, filterDeals, cardHtml, detailHtml, comparisonHtml, sourceHtml, escapeHtml, checkedLabel } = logic;
+const { enrich, filterDeals, cardHtml, detailHtml, comparisonHtml, sourceHtml, escapeHtml, checkedLabel, money, quoteOf } = logic;
 const $ = (selector) => document.querySelector(selector);
 
 const all = enrich(deals.map((deal) => ({ ...deal, checked: checkedAt })));
@@ -100,6 +100,31 @@ function renderComparisons() {
   $('#compare-caption').textContent = `${comparisons.length} exact ${comparisons.length === 1 ? 'matchup' : 'matchups'} · same model, same check time`;
 }
 
+// One fully assembled receipt: product, two prices, the printed source line,
+// verdict and check time. This is the first thing a shopper reads on the page.
+function renderProof() {
+  const featured = all.filter((deal) => quoteOf(deal)).sort((a, b) => b.score - a.score || b.discount - a.discount)[0] ?? all[0];
+  const source = sources[featured.source];
+  $('#proof-index').textContent = `RECEIPT ${String(all.indexOf(featured) + 1).padStart(2, '0')} / ${all.length} · ${featured.verdict.toUpperCase()}`;
+  $('#proof-product').textContent = featured.product;
+  $('#proof-store').textContent = `${featured.store} · ${featured.category}`;
+  $('#proof-price').textContent = `${money(featured.price)} → ${money(featured.was)}`;
+  $('#proof-math').textContent = `−${featured.discount}% · save ${money(featured.saving)} · score ${featured.score}/99`;
+  $('#proof-quote').textContent = `“${quoteOf(featured) ?? featured.signal}”`;
+  const sourceLink = $('#proof-source');
+  sourceLink.textContent = `${source.name} · ${source.date} ↗`;
+  sourceLink.href = source.url;
+  const time = $('#proof-time');
+  time.textContent = checkedLabel(featured.checked);
+  time.dateTime = featured.checked;
+  $('#proof-verdict').textContent = featured.verdict;
+  $('#proof-signal').textContent = featured.signal;
+  const shop = $('#proof-shop');
+  shop.textContent = `Shop at ${featured.store} ↗`;
+  shop.href = featured.url;
+  $('#proof-detail').dataset.proof = featured.id;
+}
+
 function render() {
   const visible = filterDeals(all, state);
   grid.innerHTML = visible.map((deal) => cardHtml(deal, checkedAt, sources, all, saved)).join('');
@@ -158,6 +183,7 @@ function init() {
   $('#method-time').textContent = checkedLabel(checkedAt);
   $('#top-time').textContent = checkedLabel(checkedAt, true);
   $('#source-list').innerHTML = sourceHtml(sources);
+  renderProof();
   renderComparisons();
   render();
 
@@ -197,6 +223,7 @@ function init() {
     else if (save) toggleSaved(save.dataset.save);
   });
   dialog.addEventListener('click', (event) => { if (event.target === dialog) dialog.close(); });
+  document.querySelector('#proof-detail').addEventListener('click', (event) => openDetail(event.currentTarget.dataset.proof));
 }
 
 init();

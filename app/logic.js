@@ -1,6 +1,10 @@
+import { quotes } from './quotes.js';
+
 // Pure price maths, filtering and markup. No network, storage or global state.
 export const discountOf = (deal) => Math.round((deal.was - deal.price) / deal.was * 100);
 export const savingOf = (deal) => deal.was - deal.price;
+
+export const quoteOf = (deal) => quotes[deal.id] ?? null;
 
 export function verdictOf(deal) {
   if (deal.low) return 'Verified low';
@@ -99,12 +103,15 @@ export function detailHtml(deal, checked, sources, allDeals) {
   const family = [deal, ...peers].sort((a, b) => a.price - b.price);
   const compareRows = peers.length ? `<h3>Same product, other stores</h3><ul class="detail-list">${family.map((item) => `<li><span>${escapeHtml(item.store)}</span><b>${money(item.price)}</b><span>−${item.discount}%</span></li>`).join('')}</ul>` : '';
   const extraSource = deal.extra ? `<p>Second source: <a href="${escapeHtml(sources[deal.extra].url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(sources[deal.extra].name)} ↗</a></p>` : '';
+  const quote = quoteOf(deal);
+  const quoteLine = quote ? `<blockquote class="detail-quote">“${escapeHtml(quote)}”<small>${escapeHtml(source.name)} · ${escapeHtml(source.date)}</small></blockquote>` : '';
   return `<div class="detail">
     <p class="detail-kicker">${escapeHtml(deal.store)} · ${escapeHtml(deal.category)}</p>
     <h2 id="detail-title">${escapeHtml(deal.product)}</h2>
     <div class="detail-prices"><strong>${money(deal.price)}</strong><del>was ${money(deal.was)}</del><span>−${deal.discount}% · save ${money(deal.saving)}</span></div>
     <p class="detail-verdict ${verdictClass[deal.verdict]}"><b>${escapeHtml(deal.verdict)}</b> — ${escapeHtml(deal.signal)}.</p>
     <p>The discount is calculated from the two printed prices: <code>(${money(deal.was)} − ${money(deal.price)}) ÷ ${money(deal.was)}</code>. Evidence score ${deal.score}/99.</p>
+    ${quoteLine}
     <p>Price read <time datetime="${escapeHtml(deal.checked)}">${checkedLabel(deal.checked)}</time> from <a href="${escapeHtml(source.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(source.name)} (${escapeHtml(source.date)}) ↗</a>. ${extraSource}</p>
     ${deal.code ? `<p class="detail-code">Checkout code: <b>${escapeHtml(deal.code)}</b></p>` : ''}
     ${compareRows}
