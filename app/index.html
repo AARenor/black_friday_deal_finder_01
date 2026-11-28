@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#171914">
+  <meta name="description" content="Receipt is an offline Black Friday deal finder with 24 source-checked offers, honest deal grades and same-product price comparisons.">
+  <title>Receipt — Black Friday, receipted</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#deals">Skip to deals</a>
+  <header class="site-header">
+    <a class="brand" href="#top" aria-label="Receipt home">
+      <span class="brand-mark" aria-hidden="true">R/</span>
+      <span>RECEIPT</span>
+    </a>
+    <div class="header-note"><span class="live-dot" aria-hidden="true"></span> Static price snapshot · 28 Nov 2026</div>
+    <a class="method-link" href="#method">How we check <span aria-hidden="true">↘</span></a>
+  </header>
+
+  <main id="top">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow">BLACK FRIDAY / CYBER WEEK 2026</p>
+        <h1 id="hero-title">The bargain,<br><span>receipted.</span></h1>
+        <p class="hero-deck">Real prices. Named stores. No “up to 70%” fairy tales. Every offer carries its source, check time and a deal grade.</p>
+      </div>
+      <aside class="ticket" aria-label="Deal snapshot summary">
+        <div class="ticket-top"><span>TODAY’S TICKET</span><span>NO. 1128</span></div>
+        <div class="ticket-stats">
+          <div><strong id="offer-count">24</strong><span>offers checked</span></div>
+          <div><strong id="store-count">10</strong><span>stores</span></div>
+          <div><strong id="low-count">8</strong><span>new lows</span></div>
+        </div>
+        <div class="ticket-best">
+          <span class="ticket-label">BEST EVIDENCED</span>
+          <button type="button" id="best-deal-button">AirPods Pro 3 <span>$149</span></button>
+          <p>New low · Amazon · was $249</p>
+        </div>
+        <div class="ticket-time">PRICES READ <strong id="checked-time">28 NOV · 13:12 UTC</strong></div>
+      </aside>
+    </section>
+
+    <section class="finder" aria-label="Search and filter deals">
+      <div class="filter-panel">
+        <div class="search-field">
+          <label for="search">Search products, brands or stores</label>
+          <div class="search-input-wrap">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="m16 16 5 5"></path></svg>
+            <input id="search" type="search" placeholder="Try “Apple”, “Bose” or “drill”" autocomplete="off">
+            <kbd>/</kbd>
+          </div>
+        </div>
+        <div class="select-field">
+          <label for="category">Category</label>
+          <select id="category"><option value="all">All categories</option></select>
+        </div>
+        <div class="select-field">
+          <label for="store">Store</label>
+          <select id="store"><option value="all">All stores</option></select>
+        </div>
+        <div class="select-field">
+          <label for="discount">Minimum discount</label>
+          <select id="discount">
+            <option value="0">Any discount</option>
+            <option value="20">20% off or more</option>
+            <option value="30">30% off or more</option>
+            <option value="40">40% off or more</option>
+            <option value="50">50% off or more</option>
+          </select>
+        </div>
+      </div>
+      <div class="finder-bottom">
+        <div class="quick-filters" aria-label="Quick filters">
+          <button class="chip active" type="button" data-quick="all" aria-pressed="true">All deals</button>
+          <button class="chip" type="button" data-quick="low" aria-pressed="false">New lows</button>
+          <button class="chip" type="button" data-quick="forty" aria-pressed="false">40%+ off</button>
+          <button class="chip" type="button" data-quick="under" aria-pressed="false">Under $100</button>
+        </div>
+        <div class="result-tools">
+          <p id="result-count" role="status" aria-live="polite">24 offers</p>
+          <label class="sort-label" for="sort">Sort</label>
+          <select id="sort">
+            <option value="best">Best evidenced</option>
+            <option value="discount">Biggest discount</option>
+            <option value="price-asc">Price: low to high</option>
+            <option value="price-desc">Price: high to low</option>
+          </select>
+          <button id="reset" class="reset-button" type="button">Reset</button>
+        </div>
+      </div>
+      <div id="active-filters" class="active-filters" aria-label="Active filters"></div>
+    </section>
+
+    <section id="deals" class="deals-section" aria-labelledby="deals-title">
+      <div class="section-heading">
+        <h2 id="deals-title">Checked deals</h2>
+        <p>Discount is calculated from the source’s usual price. Open a card for evidence and store comparisons.</p>
+      </div>
+      <div id="deal-grid" class="deal-grid"></div>
+      <div id="empty-state" class="empty-state" hidden>
+        <strong>No receipts match that search.</strong>
+        <p>Try a broader term or reset the filters.</p>
+        <button type="button" id="empty-reset">Show all deals</button>
+      </div>
+    </section>
+
+    <section id="method" class="method" aria-labelledby="method-title">
+      <div>
+        <p class="eyebrow">THE RECEIPT STANDARD</p>
+        <h2 id="method-title">A discount is only as good as its evidence.</h2>
+      </div>
+      <div class="method-grid">
+        <article><span>01</span><h3>Named source</h3><p>Every price was read from CNN Underscored’s November 28 live deals guide, which names the store and links the exact product. AirPods Pro 3 is also corroborated by ZDNET.</p></article>
+        <article><span>02</span><h3>Honest grade</h3><p>“New low” is used only when the source says so. Strong, routine and bundle-value grades explain the evidence instead of treating every percentage as a bargain.</p></article>
+        <article><span>03</span><h3>Snapshot, not a live feed</h3><p>This static site makes no network requests. Prices were read at 13:12 UTC on November 28, 2026; recheck the store before buying because price and stock can change.</p></article>
+      </div>
+      <div class="source-links">
+        <span>Primary price source</span>
+        <a href="https://www.cnn.com/cnn-underscored/deals/best-black-friday-deals-2026-11-28" target="_blank" rel="noopener noreferrer">CNN Underscored · 145 deals worth shopping ↗</a>
+        <a href="https://www.zdnet.com/news-live/black-friday-live-blog-11-28-2026/" target="_blank" rel="noopener noreferrer">ZDNET · AirPods corroboration ↗</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true">R/</span><span>RECEIPT</span></a>
+    <p>Built for better bargain hunting. Prices in USD; taxes and shipping not included unless the source says so.</p>
+    <a href="#top">Back to top ↑</a>
+  </footer>
+
+  <dialog id="deal-dialog" aria-labelledby="dialog-title">
+    <div id="dialog-content"></div>
+  </dialog>
+</body>
+</html>
