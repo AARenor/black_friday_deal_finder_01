@@ -3,90 +3,107 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#12202e">
-<meta name="description" content="Priceproof: 57 Black Friday and Cyber Monday offers with named stores, sale and regular prices, source links, check times and an honest verdict on each deal.">
-<title>Priceproof — Black Friday deals with the receipts</title>
+<meta name="theme-color" content="#162a33">
+<meta name="description" content="Priceproof is an offline Black Friday and Cyber Monday deal finder with checked prices, named sources, exact store links and honest deal grades.">
+<title>Priceproof — Black Friday receipts, not hype</title>
 <link rel="stylesheet" href="style.css">
 <script type="module" src="main.js"></script>
 </head>
 <body>
-<a class="skip" href="#deals">Skip to deals</a>
+<a class="skip" href="#board">Skip to the deal board</a>
+
+<svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="i-audio" viewBox="0 0 24 24"><path d="M4 14v-4a8 8 0 0 1 16 0v4"/><rect x="3" y="12" width="4" height="7" rx="2"/><rect x="17" y="12" width="4" height="7" rx="2"/></symbol>
+  <symbol id="i-computing" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="12" rx="2"/><path d="M2 20h20M9 16l-1 4m7-4 1 4"/></symbol>
+  <symbol id="i-wearables" viewBox="0 0 24 24"><path d="M8 3h8l1 5-2 2v9H9v-9L7 8z"/><path d="M9 7h6"/></symbol>
+  <symbol id="i-phones" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 5h4m-3 14h2"/></symbol>
+  <symbol id="i-accessories" viewBox="0 0 24 24"><path d="M8 3v5m8-5v5M6 8h12v4a6 6 0 0 1-6 6v4M9 22h6"/></symbol>
+  <symbol id="i-smart-home" viewBox="0 0 24 24"><path d="m3 11 9-8 9 8M5 10v11h14V10M9 21v-7h6v7"/></symbol>
+  <symbol id="i-gaming" viewBox="0 0 24 24"><path d="M7 7h10a4 4 0 0 1 4 4l-1 6a3 3 0 0 1-5 1l-2-2H9l-2 2a3 3 0 0 1-5-1l-1-6a4 4 0 0 1 4-4z"/><path d="M7 10v4m-2-2h4m6-1h.01M18 14h.01"/></symbol>
+  <symbol id="i-toys" viewBox="0 0 24 24"><rect x="3" y="9" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="13" y="14" width="8" height="7" rx="1"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 20h16M6 20V9l6-6 6 6v11M9 20v-6h6v6"/></symbol>
+  <symbol id="i-apparel" viewBox="0 0 24 24"><path d="m8 3-6 5 3 4 3-2v11h8V10l3 2 3-4-6-5a4 4 0 0 1-8 0z"/></symbol>
+  <symbol id="i-car-tech" viewBox="0 0 24 24"><path d="m4 10 2-6h12l2 6M3 10h18v8H3zM5 18v3m14-3v3M7 14h2m6 0h2"/></symbol>
+  <symbol id="i-home-theater" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M8 22h8m-4-4v4"/></symbol>
+  <symbol id="i-cameras" viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4"/></symbol>
+  <symbol id="i-health" viewBox="0 0 24 24"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/></symbol>
+  <symbol id="i-office" viewBox="0 0 24 24"><path d="M6 8V3h12v5M4 8h16v12H4zM8 13h8v4H8zM17 11h2"/></symbol>
+</svg>
+
 <header class="topbar">
-  <a class="brand" href="#top" aria-label="Priceproof home"><span class="brand-mark" aria-hidden="true">P/</span><span>PRICEPROOF</span></a>
-  <p class="topbar-status"><span class="dot" aria-hidden="true"></span><span id="top-count">57 checked offers</span> · 28 Nov 2026</p>
-  <a class="topbar-link" href="#method">How we grade <span aria-hidden="true">↓</span></a>
+  <a class="brand" href="#top" aria-label="Priceproof home"><span class="brand-mark" aria-hidden="true"></span><span>PRICEPROOF</span></a>
+  <nav class="main-nav" aria-label="Main navigation"><a href="#board">Deal board</a><a href="#compare">Compare</a><a href="#method">Method</a></nav>
+  <p class="topbar-status"><span class="status-dot" aria-hidden="true"></span><span id="top-count">Checked offers</span><span class="status-separator">·</span><span id="top-time">28 Nov 2026</span></p>
+  <button type="button" id="saved-filter" class="saved-filter" aria-pressed="false"><span aria-hidden="true">□</span> Saved <b id="saved-count">0</b></button>
 </header>
 
 <main id="top">
-  <section class="hero" aria-labelledby="hero-title">
-    <div class="hero-copy">
-      <p class="eyebrow">BLACK FRIDAY / CYBER MONDAY WEEKEND</p>
-      <h1 id="hero-title">The sale price is only half the story.</h1>
-      <p class="lede">Every offer here was read from a named deals roundup on 28 November 2026. You get the usual price, the checked price, the source line, and a plain answer to the question that matters: is it actually a deal?</p>
+  <section class="masthead" aria-labelledby="hero-title">
+    <div class="masthead-copy">
+      <p class="eyebrow">BLACK FRIDAY / CYBER MONDAY · 2026</p>
+      <h1 id="hero-title">Real prices. Receipts attached.</h1>
+      <p class="lede">A checked deal board for people who read the fine print. Every offer carries its store, regular price, source, check time and a plain-English verdict.</p>
     </div>
-    <div class="hero-stats" aria-label="Snapshot summary">
-      <div class="stat"><strong id="stat-deals">57</strong><span>offers checked</span></div>
-      <div class="stat"><strong id="stat-stores">4</strong><span>stores compared</span></div>
-      <div class="stat"><strong id="stat-lows">0</strong><span>verified lows</span></div>
-      <div class="stat"><strong id="stat-avg">0%</strong><span>average cut</span></div>
+    <div class="proof-strip" aria-label="Snapshot summary">
+      <div class="proof-stat"><strong id="stat-deals">—</strong><span>offers checked</span></div>
+      <div class="proof-stat"><strong id="stat-stores">—</strong><span>stores</span></div>
+      <div class="proof-stat"><strong id="stat-lows">—</strong><span>verified lows</span></div>
+      <div class="proof-stat"><strong id="stat-compares">—</strong><span>price matchups</span></div>
     </div>
   </section>
 
-  <section class="finder" aria-labelledby="finder-title">
-    <h2 id="finder-title" class="section-kicker">Find a deal</h2>
+  <div class="trust-line"><span><b aria-hidden="true">✓</b> Product → store → price → source → time</span><span>Offline snapshot · no tracking · prices can change</span></div>
+
+  <section id="finder" class="finder" aria-labelledby="finder-title">
+    <div class="finder-heading"><h2 id="finder-title">Find a deal</h2><p id="result-line" role="status" aria-live="polite">Loading checked offers…</p></div>
     <div class="controls">
-      <label class="control search-control"><span>Search products or stores</span><input id="q" type="search" placeholder="Try “watch”, “LEGO”, “Best Buy”" autocomplete="off"></label>
+      <label class="control search-control"><span>Search products, stores or categories</span><div class="search-wrap"><span aria-hidden="true">⌕</span><input id="q" type="search" placeholder="Try “AirPods”, “LEGO” or “Best Buy”" autocomplete="off"></div></label>
       <label class="control"><span>Category</span><select id="category"><option value="all">All categories</option></select></label>
       <label class="control"><span>Store</span><select id="store"><option value="all">All stores</option></select></label>
       <label class="control"><span>Discount</span><select id="minimum"><option value="0">Any discount</option><option value="20">20% or more</option><option value="30">30% or more</option><option value="40">40% or more</option><option value="50">50% or more</option></select></label>
-      <label class="control"><span>Sort by</span><select id="sort"><option value="score">Deal score</option><option value="discount">Biggest discount</option><option value="price-low">Lowest price</option><option value="price-high">Highest price</option><option value="saving">Most dollars saved</option></select></label>
+      <label class="control"><span>Sort by</span><select id="sort"><option value="score">Evidence score</option><option value="discount">Biggest discount</option><option value="price-low">Lowest price</option><option value="price-high">Highest price</option><option value="saving">Most dollars saved</option></select></label>
     </div>
     <div class="quick-row">
-      <span class="quick-label">Quick filters</span>
+      <span class="quick-label">Quick picks</span>
+      <button type="button" class="chip" data-quick="all" aria-pressed="true">All deals</button>
       <button type="button" class="chip" data-quick="low" aria-pressed="false">Verified lows</button>
       <button type="button" class="chip" data-quick="forty" aria-pressed="false">40%+ off</button>
       <button type="button" class="chip" data-quick="under" aria-pressed="false">Under $100</button>
-      <button type="button" class="chip reset" id="reset">Clear all</button>
+      <button type="button" class="chip" data-quick="saved" aria-pressed="false">Saved</button>
+      <button type="button" class="reset" id="reset">Clear all</button>
       <span class="active-filters" id="active-filters"></span>
     </div>
   </section>
 
-  <section id="deals" class="deals-section" aria-labelledby="deals-title">
-    <div class="section-head">
-      <h2 id="deals-title">The deal board</h2>
-      <p id="result-line" role="status" aria-live="polite">Loading offers…</p>
-    </div>
+  <section id="board" class="deals-section" aria-labelledby="board-title">
+    <div class="section-head"><div><p class="section-kicker">THE CHECKED BOARD</p><h2 id="board-title">Best receipts first</h2></div><p id="board-caption">Ranked by evidence and discount</p></div>
     <div id="deal-grid" class="deal-grid"></div>
-    <div id="empty" class="empty" hidden>
-      <strong>No offers in this combination.</strong>
-      <span>Try a lower discount threshold or clear the filters — the snapshot has 57 offers.</span>
-    </div>
+    <div id="empty" class="empty" hidden><strong>No receipts match that combination.</strong><span>Try a lower discount threshold or clear the filters.</span><button type="button" id="empty-reset">Show every checked offer</button></div>
+  </section>
+
+  <section id="compare" class="compare-section" aria-labelledby="compare-title">
+    <div class="section-head"><div><p class="section-kicker">SAME PRODUCT / DIFFERENT STORE</p><h2 id="compare-title">Head-to-head price checks</h2></div><p id="compare-caption">Exact models, checked side by side</p></div>
+    <div id="comparison-grid" class="comparison-grid"></div>
   </section>
 
   <section id="method" class="method" aria-labelledby="method-title">
-    <h2 id="method-title">What the verdict means</h2>
+    <div class="method-intro"><p class="section-kicker">NO MYSTERY MATH</p><h2 id="method-title">What the grade means</h2><p>A discount is a number. A deal is a number with evidence behind it.</p></div>
     <div class="verdict-legend">
-      <div class="legend-card low"><h3>Verified low</h3><p>The cited roundup explicitly calls out an all-time, first-ever or yearly low. That is a fact about the source, not a guess about price history.</p></div>
-      <div class="legend-card strong"><h3>Strong price</h3><p>At least 30% off, or at least $100 saved, with no low claim. The discount is large enough to matter, but we do not call it a record.</p></div>
-      <div class="legend-card routine"><h3>Routine cut</h3><p>A smaller markdown with no low claim. It may still be worth buying; we simply will not dress it up as a record.</p></div>
+      <div class="legend-card low"><h3><span aria-hidden="true">✓</span> Verified low</h3><p>The cited current source explicitly calls the price an all-time, first-ever, yearly or lowest price.</p></div>
+      <div class="legend-card strong"><h3><span aria-hidden="true">↗</span> Strong price</h3><p>At least 30% off, or at least $100 saved, without a low-price claim from the source.</p></div>
+      <div class="legend-card routine"><h3><span aria-hidden="true">·</span> Routine cut</h3><p>A smaller markdown with no low claim. Worth a look, but not dressed up as a record.</p></div>
     </div>
     <div class="method-grid">
-      <div>
-        <h3>Deal score</h3>
-        <p>Each offer scores <code>round(1.5 × discount% + 12 if the source confirms a low)</code>, capped at 99. It puts big, well-evidenced cuts first. Sorting by discount, price or dollars saved is one click away.</p>
-      </div>
-      <div>
-        <h3>Where prices were read</h3>
-        <p>All prices were read on 28 November 2026 at 16:18 UTC from the roundups below. Each card links both to the product at its store and to the exact roundup that printed the price. Prices move; check before you buy.</p>
-      </div>
+      <div><h3>Evidence score</h3><p><code>0.9 × discount% + 30 for a verified low + 8 for $100+ saved</code>, capped at 99. It is a sorting aid, not a promise about future prices.</p></div>
+      <div><h3>Where the prices came from</h3><p>Prices were read on <time id="method-time">28 Nov 2026</time> from the named current deal roundups and store pages below. Every card links to its product and its evidence.</p></div>
     </div>
     <div id="source-list" class="source-list"></div>
   </section>
 </main>
 
 <footer class="footer">
-  <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true">P/</span><span>PRICEPROOF</span></a>
-  <p>USD prices. Shipping, tax and membership conditions are noted when the source mentions them. Offline by design: no requests leave this page.</p>
+  <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true"></span><span>PRICEPROOF</span></a>
+  <p>USD prices. Shipping, tax, stock and membership conditions can change. Check the store before buying.</p>
   <a href="#top">Back to top ↑</a>
 </footer>
 

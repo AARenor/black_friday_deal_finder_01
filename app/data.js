@@ -1,7 +1,7 @@
-// Priceproof's snapshot. Every row below was read from one of the five named
-// deal roundups on 28 November 2026; `was` is the regular price that source
-// printed beside the sale price. The site computes all percentages itself.
-export const checkedAt = '2026-11-28T16:18:00Z';
+// Priceproof's snapshot. Every row below was read from one of the nine named
+// roundups or product pages on 28 November 2026; `was` is the regular price
+// that source printed beside the sale price. The site computes all percentages.
+export const checkedAt = '2026-11-28T19:12:00Z';
 
 export const sources = {
   hub: {
@@ -29,6 +29,26 @@ export const sources = {
     url: 'https://9to5toys.com/2026/11/28/this-weeks-best-deals-cyber-monday-edition/',
     date: '28 Nov 2026',
   },
+  apple28: {
+    name: '9to5Toys Apple deals',
+    url: 'https://9to5toys.com/2026/11/28/best-apple-black-friday-deals-airpods-pro-macbook-ipad-airtags-2/',
+    date: '28 Nov 2026',
+  },
+  bestbuyhub: {
+    name: 'Best Buy main-event roundup',
+    url: 'https://9to5toys.com/2026/11/27/best-buy-main-event-black-friday-sale-now-live/',
+    date: '27 Nov 2026',
+  },
+  bbairpods: {
+    name: 'Best Buy AirPods Pro 3 page',
+    url: 'https://www.bestbuy.com/product/apple-airpods-pro-3-wireless-active-noise-cancelling-earbuds-with-heart-rate-sensing-feature-white/JJGCQLYK5F/sku/6376563',
+    date: '28 Nov 2026',
+  },
+  bbdock: {
+    name: 'Best Buy FusionDock Ultra page',
+    url: 'https://www.bestbuy.com/product/ivanky-fusiondock-ultra-thunderbolt-5-tb5-docking-station-26-in-1-quad-6k-display-10gbe-140w-charging-for-macbook-black/CZTZ2F2X3X',
+    date: '28 Nov 2026',
+  },
 };
 
 // `low` is true only when the cited source explicitly calls out an all-time,
@@ -37,8 +57,8 @@ export const deals = [
   {
     id: 'airpods3', product: 'AirPods Pro 3', family: 'airpods-pro-3',
     store: 'Amazon', category: 'Audio', price: 149, was: 249,
-    url: 'https://www.amazon.com/dp/B0FQFB8FMG', source: 'hub', extra: 'mac',
-    signal: '$100 off in both roundups', low: false,
+    url: 'https://www.amazon.com/dp/B0FQFB8FMG', source: 'weekly', extra: 'hub',
+    signal: 'All-time low; $100 off', low: true,
   },
   {
     id: 'airpodsmax', product: 'AirPods Max 2', family: 'airpods-max-2',
@@ -67,7 +87,7 @@ export const deals = [
   {
     id: 'watchse3', product: 'Apple Watch SE 3, 40mm', family: 'watch-se-3',
     store: 'Amazon', category: 'Wearables', price: 179, was: 249,
-    url: 'https://www.amazon.com/dp/B0J8ZQO38', source: 'weekly',
+    url: 'https://www.amazon.com/dp/B0HJB1CGR3', source: 'weekly',
     signal: 'Black Friday all-time low from $179', low: true,
   },
   {
@@ -109,7 +129,7 @@ export const deals = [
   {
     id: 'ipad11', product: 'iPad 11-inch, 128GB', family: 'ipad-11',
     store: 'Amazon', category: 'Computing', price: 379, was: 449,
-    url: 'https://www.amazon.com/dp/B0GQD01ZY', source: 'weekly',
+    url: 'https://www.amazon.com/dp/B0DZ75TN5F', source: 'apple28',
     signal: 'Current-gen iPad down at $379', low: false,
   },
   {
@@ -125,7 +145,7 @@ export const deals = [
     signal: '$207 off, now even lower', low: false,
   },
   {
-    id: 'pixelbuds', product: 'Pixel Buds Pro 3', family: 'pixel-buds',
+    id: 'pixelbuds', product: 'Google Pixel Buds Pro 2', family: 'pixel-buds-pro-2',
     store: 'Amazon', category: 'Audio', price: 167, was: 229,
     url: 'https://www.amazon.com/dp/B0D79ND3N7', source: 'hub',
     signal: 'Nearly 30% off', low: false,
@@ -175,8 +195,8 @@ export const deals = [
   {
     id: 'donkeykong', product: 'Donkey Kong Bananza', family: 'donkey-kong',
     store: 'Amazon', category: 'Gaming', price: 49, was: 70,
-    url: 'https://www.amazon.com/dp/B0F66KLYVH', source: 'hub',
-    signal: '$49 (regular $70)', low: false,
+    url: 'https://www.amazon.com/dp/B0F66KLYVH', source: 'weekly', extra: 'hub',
+    signal: 'All-time low; $30 off', low: true,
   },
   {
     id: 'marioparty', product: 'Super Mario Party Jamboree', family: 'mario-party',
@@ -354,9 +374,9 @@ export const deals = [
     signal: '$35 (regular $47)', low: false,
   },
   {
-    id: 'metroid', product: 'Metroid Prime 4: Beyond', family: 'metroid-prime-4',
+    id: 'metroid', product: 'Metroid Prime 4: Beyond — Switch 2 Edition', family: 'metroid-prime-4',
     store: 'Amazon', category: 'Gaming', price: 49, was: 70,
-    url: 'https://www.amazon.com/dp/B0FQXR2NPH', source: 'hub',
+    url: 'https://www.amazon.com/dp/B0FQXR2NPH', source: 'apple28',
     signal: '$49 (regular $70)', low: false,
   },
   {
@@ -371,10 +391,136 @@ export const deals = [
     url: 'https://www.amazon.com/dp/B0GVYMQ3GT', source: 'hub',
     signal: '$86 (regular $110)', low: false,
   },
+  // The roundup's redirect now reaches Amazon's B0GS5HVBGG listing directly.
   {
-    id: 'anker100w', product: 'Anker 100W Smart Display charger', family: 'anker-100w',
+    id: 'anker150w', product: 'Anker 150W Slim USB-C travel charging station', family: 'anker-150w',
     store: 'Amazon', category: 'Accessories', price: 60, was: 80,
-    url: 'https://www.amazon.com/dp/B0GS5M96KD', source: 'hub',
-    signal: 'Lowest price', low: true,
+    url: 'https://www.amazon.com/dp/B0GS5HVBGG', source: 'apple28',
+    signal: 'All-time low', low: true,
+  },
+  // Cross-store offers: the second source on each row is the retailer's own
+  // product page. The comparisons export below pairs these with the Amazon
+  // listings in the same family.
+  {
+    id: 'airpods3bb', product: 'AirPods Pro 3', family: 'airpods-pro-3',
+    store: 'Best Buy', category: 'Audio', price: 149.99, was: 249,
+    url: 'https://www.bestbuy.com/product/apple-airpods-pro-3-wireless-active-noise-cancelling-earbuds-with-heart-rate-sensing-feature-white/JJGCQLYK5F/sku/6376563',
+    source: 'bestbuyhub', extra: 'bbairpods', signal: '$0.99 above Amazon', low: false,
+  },
+  {
+    id: 'fusiondockbb', product: 'iVANKY FusionDock Ultra, 26-in-1', family: 'fusiondock',
+    store: 'Best Buy', category: 'Accessories', price: 599.99, was: 749.99,
+    url: 'https://www.bestbuy.com/product/ivanky-fusiondock-ultra-thunderbolt-5-tb5-docking-station-26-in-1-quad-6k-display-10gbe-140w-charging-for-macbook-black/CZTZ2F2X3X',
+    source: 'bbdock', signal: '$150 off; no code needed', low: false,
+  },
+  // More weekly-source offers. Each `was` is printed as "Reg." in that
+  // roundup; no regular price is inferred from a percentage alone.
+  {
+    id: 'gradualsherpa', product: 'G Gradual Sherpa-Lined Sweatshirt', family: 'g-gradual-sherpa',
+    store: 'Amazon', category: 'Apparel', price: 28.5, was: 40,
+    url: 'https://www.amazon.com/dp/B0D9NT319S', source: 'weekly',
+    signal: '$11.50 off', low: false,
+  },
+  {
+    id: 'brunomarc', product: 'Bruno Marc Mesh Dress Shoes', family: 'bruno-marc-mesh',
+    store: 'Amazon', category: 'Apparel', price: 27.5, was: 47,
+    url: 'https://www.amazon.com/dp/B0GCLBCBTH', source: 'weekly',
+    signal: '$19.50 off', low: false,
+  },
+  {
+    id: 'gradualjoggers', product: 'G Gradual Stretch Golf Joggers', family: 'g-gradual-golf-joggers',
+    store: 'Amazon', category: 'Apparel', price: 20, was: 30,
+    url: 'https://www.amazon.com/dp/B0DNHG6NNL', source: 'weekly',
+    signal: '$10 off', low: false,
+  },
+  {
+    id: 'gradualpolo', product: 'G Gradual Printed Golf Polo', family: 'g-gradual-golf-polo',
+    store: 'Amazon', category: 'Apparel', price: 9.5, was: 20,
+    url: 'https://www.amazon.com/dp/B0F47Z45JG', source: 'weekly',
+    signal: '$10.50 off', low: false,
+  },
+  {
+    id: 'gradualquarterzip', product: 'G Gradual Quarter-Zip Athletic Pullover', family: 'g-gradual-quarter-zip',
+    store: 'Amazon', category: 'Apparel', price: 16, was: 24,
+    url: 'https://www.amazon.com/dp/B0DJVVNPPM', source: 'weekly',
+    signal: '$8 off', low: false,
+  },
+  {
+    id: 'rexingv1', product: 'Rexing V1 4K Dash Cam', family: 'rexing-v1',
+    store: 'Amazon', category: 'Automotive', price: 69.5, was: 100,
+    url: 'https://www.amazon.com/dp/B00X528FNE', source: 'weekly',
+    signal: '$30.50 off', low: false,
+  },
+  {
+    id: 'belkinmount', product: 'Belkin MagSafe Car Mount', family: 'belkin-magsafe-mount',
+    store: 'Amazon', category: 'Automotive', price: 25, was: 30,
+    url: 'https://www.amazon.com/dp/B0HJBK2L36', source: 'weekly',
+    signal: '$5 off', low: false,
+  },
+  {
+    id: 'aqarau400', product: 'Aqara U400 Smart Lock', family: 'aqara-u400',
+    store: 'Amazon', category: 'Smart home', price: 200, was: 270,
+    url: 'https://www.amazon.com/dp/B0FRS6T6HL', source: 'weekly',
+    signal: '$70 off', low: false,
+  },
+  {
+    id: 'huelblack', product: 'Huel Black Edition, 17 meals', family: 'huel-black-edition',
+    store: 'Amazon', category: 'Groceries', price: 48, was: 60,
+    url: 'https://www.amazon.com/dp/B085W7MZHR', source: 'weekly',
+    signal: '$12 off', low: false,
+  },
+  {
+    id: 'huanuodesk', product: 'HUANUO Compact Electric Standing Desk', family: 'huanuo-compact-desk',
+    store: 'Amazon', category: 'Furniture', price: 80, was: 120,
+    url: 'https://www.amazon.com/dp/B0DX6WZQKW', source: 'weekly',
+    signal: '$40 off', low: false,
+  },
+  {
+    id: 'echodotmax', product: 'Amazon Echo Dot Max', family: 'echo-dot-max',
+    store: 'Amazon', category: 'Smart home', price: 50, was: 120,
+    url: 'https://www.amazon.com/dp/B0D6SX8VLQ', source: 'weekly',
+    signal: '$70 off', low: false,
+  },
+  {
+    id: 'acerwebcam', product: 'Acer Aluminum 4K Webcam', family: 'acer-4k-webcam',
+    store: 'Amazon', category: 'Computing', price: 43.5, was: 70,
+    url: 'https://www.amazon.com/dp/B00605BYCW', source: 'weekly',
+    signal: '$26.50 off', low: false,
+  },
+  {
+    id: 'baseusvd1', product: 'Baseus VD1 Pro 4K Dual Dash Cam', family: 'baseus-vd1-pro',
+    store: 'Amazon', category: 'Automotive', price: 110, was: 170,
+    url: 'https://www.amazon.com/dp/B0GTLSK1CZ', source: 'weekly',
+    signal: '$60 off', low: false,
+  },
+  {
+    id: 'goveeupdown', product: 'Govee Matter UpDown Wall Light, 2-pack', family: 'govee-updown-light',
+    store: 'Amazon', category: 'Smart home', price: 150, was: 230,
+    url: 'https://www.amazon.com/dp/B0F3CQJZRQ', source: 'weekly',
+    signal: '$80 off', low: false,
+  },
+  {
+    id: 'huanuoarm', product: 'HUANUO FlowLift Pro Dual Monitor Arm', family: 'huanuo-flowlift-pro',
+    store: 'Amazon', category: 'Furniture', price: 42.5, was: 60,
+    url: 'https://www.amazon.com/dp/B0GK6DT5SF', source: 'weekly',
+    signal: '$17.50 off', low: false,
+  },
+  {
+    id: 'insmartscale', product: 'INSMART Smart Scale for Apple Health', family: 'apple-health-scale',
+    store: 'Amazon', category: 'Health', price: 16.5, was: 25,
+    url: 'https://www.amazon.com/dp/B0BS6FY627', source: 'weekly',
+    signal: '$8.50 off', low: false,
+  },
+];
+
+// Retailer comparisons are keyed by family so the UI can show both listings.
+export const comparisons = [
+  {
+    id: 'airpods-pro-3', product: 'AirPods Pro 3', note: 'Amazon is $0.99 lower',
+    offers: ['airpods3', 'airpods3bb'],
+  },
+  {
+    id: 'fusiondock-ultra', product: 'iVANKY FusionDock Ultra', note: 'Same price; Best Buy needs no code',
+    offers: ['fusiondock', 'fusiondockbb'],
   },
 ];

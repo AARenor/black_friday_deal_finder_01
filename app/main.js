@@ -1,13 +1,13 @@
-// Wires the controls to the deal data. The filters are also deep-linkable so
-// every screenshot of a filtered board is reproducible from its address.
-const { deals, sources, checkedAt } = await import('./data.js');
-const {
-  enrich, filterDeals, cardHtml, detailHtml, sourceHtml,
-} = await import('./logic.js');
+// State, accessibility and interactions for the offline Priceproof board.
+const [{ deals, sources, checkedAt, comparisons = [] }, logic] = await Promise.all([
+  import('./data.js'),
+  import('./logic.js'),
+]);
+const { enrich, filterDeals, cardHtml, detailHtml, comparisonHtml, sourceHtml, escapeHtml, checkedLabel } = logic;
 const $ = (selector) => document.querySelector(selector);
 
 const all = enrich(deals.map((deal) => ({ ...deal, checked: checkedAt })));
-
+const byId = new Map(all.map((deal) => [deal.id, deal]));
 const grid = $('#deal-grid');
 const empty = $('#empty');
 const resultLine = $('#result-line');
@@ -19,13 +19,26 @@ const minimumSelect = $('#minimum');
 const sortSelect = $('#sort');
 const dialog = $('#detail-dialog');
 const detailBody = $('#detail-body');
-
-const state = { query: '', category: 'all', store: 'all', minimum: 0, quick: 'all', sort: 'score' };
 const categories = [...new Set(all.map((deal) => deal.category))].sort();
 const stores = [...new Set(all.map((deal) => deal.store))].sort();
+const saved = new Set(readSaved());
+const state = { query: '', category: 'all', store: 'all', minimum: 0, quick: 'all', sort: 'score', saved };
+
+function readSaved() {
+  try {
+    const value = JSON.parse(localStorage.getItem('priceproof-saved-v1') ?? '[]');
+    return Array.isArray(value) ? value.filter((id) => typeof id === 'string').slice(0, 100) : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeSaved() {
+  try { localStorage.setItem('priceproof-saved-v1', JSON.stringify([...saved])); } catch { /* Storage is optional. */ }
+}
 
 function fillSelect(select, values) {
-  select.insertAdjacentHTML('beforeend', values.map((value) => `<option value="${value}">${value}</option>`).join(''));
+  select.insertAdjacentHTML('beforeend', values.map((value) => `<option value="${escapeHtml(value)}">${escapeHtml(value)}</option>`).join(''));
 }
 
 function readAddress() {
@@ -36,7 +49,7 @@ function readAddress() {
   if (stores.includes(params.get('store'))) state.store = params.get('store');
   const minimum = Number(params.get('min'));
   if ([0, 20, 30, 40, 50].includes(minimum)) state.minimum = minimum;
-  if (['low', 'forty', 'under'].includes(params.get('quick'))) state.quick = params.get('quick');
+  if (['all', 'low', 'forty', 'under', 'saved'].includes(params.get('quick'))) state.quick = params.get('quick');
   if (['score', 'discount', 'price-low', 'price-high', 'saving'].includes(params.get('sort'))) state.sort = params.get('sort');
 }
 
@@ -63,6 +76,9 @@ function syncControls() {
     button.classList.toggle('on', on);
     button.setAttribute('aria-pressed', String(on));
   });
+  $('#saved-filter').classList.toggle('on', state.quick === 'saved');
+  $('#saved-filter').setAttribute('aria-pressed', String(state.quick === 'saved'));
+  $('#saved-count').textContent = String(saved.size);
 }
 
 function renderChips() {
@@ -71,53 +87,82 @@ function renderChips() {
     category: state.category !== 'all' ? state.category : '',
     store: state.store !== 'all' ? state.store : '',
     min: state.minimum ? `${state.minimum}%+ off` : '',
-    quick: { low: 'Verified lows', forty: '40%+ off', under: 'Under $100', all: '' }[state.quick],
+    quick: { low: 'Verified lows', forty: '40%+ off', under: 'Under $100', saved: 'Saved offers', all: '' }[state.quick],
   };
   activeFilters.innerHTML = Object.entries(labels)
     .filter(([, label]) => label)
-    .map(([key, label]) => `<span class="filter-chip">${label}<button type="button" data-clear="${key}" aria-label="Clear ${label}">×</button></span>`)
+    .map(([key, label]) => `<span class="filter-chip">${escapeHtml(label)}<button type="button" data-clear="${key}" aria-label="Clear ${escapeHtml(label)}">×</button></span>`)
     .join('');
+}
+
+function renderComparisons() {
+  $('#comparison-grid').innerHTML = comparisons.map((comparison) => comparisonHtml(comparison, byId, checkedAt, sources)).join('');
+  $('#compare-caption').textContent = `${comparisons.length} exact ${comparisons.length === 1 ? 'matchup' : 'matchups'} · same model, same check time`;
 }
 
 function render() {
   const visible = filterDeals(all, state);
-  grid.innerHTML = visible.map((deal) => cardHtml(deal, checkedAt, sources)).join('');
+  grid.innerHTML = visible.map((deal) => cardHtml(deal, checkedAt, sources, all, saved)).join('');
   empty.hidden = visible.length > 0;
   grid.hidden = visible.length === 0;
   const storeCount = new Set(visible.map((deal) => deal.store)).size;
-  const sortNames = { score: 'deal score', discount: 'biggest discount', 'price-low': 'lowest price', 'price-high': 'highest price', saving: 'dollars saved' };
+  const sortNames = { score: 'evidence score', discount: 'biggest discount', 'price-low': 'lowest price', 'price-high': 'highest price', saving: 'dollars saved' };
   resultLine.textContent = `Showing ${visible.length} of ${all.length} offers · ${storeCount} ${storeCount === 1 ? 'store' : 'stores'} · sorted by ${sortNames[state.sort]}`;
   renderChips();
   syncControls();
   writeAddress();
 }
 
+function resetFilters() {
+  Object.assign(state, { query: '', category: 'all', store: 'all', minimum: 0, quick: 'all', sort: 'score' });
+  render();
+}
+
 function openDetail(id) {
-  const deal = all.find((item) => item.id === id);
+  const deal = byId.get(id);
   if (!deal) return;
   detailBody.innerHTML = detailHtml(deal, checkedAt, sources, all);
   $('#detail-close').addEventListener('click', () => dialog.close());
   dialog.showModal();
 }
 
+function openComparison(id) {
+  const deal = byId.get(id);
+  const comparison = comparisons.find((item) => item.offers.includes(id));
+  if (!deal || !comparison) return;
+  const panel = document.querySelector(`[data-comparison="${escapeHtml(comparison.id)}"]`);
+  if (panel) {
+    panel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    panel.classList.add('attention');
+    setTimeout(() => panel.classList.remove('attention'), 1200);
+  }
+}
+
+function toggleSaved(id) {
+  if (!byId.has(id)) return;
+  if (saved.has(id)) saved.delete(id); else saved.add(id);
+  writeSaved();
+  render();
+}
+
 function init() {
   fillSelect(categorySelect, categories);
   fillSelect(storeSelect, stores);
   readAddress();
+  const jump = new URLSearchParams(location.search).get('jump');
   $('#stat-deals').textContent = String(all.length);
   $('#stat-stores').textContent = String(stores.length);
   $('#stat-lows').textContent = String(all.filter((deal) => deal.low).length);
-  $('#stat-avg').textContent = `${Math.round(all.reduce((sum, deal) => sum + deal.discount, 0) / all.length)}%`;
+  $('#stat-compares').textContent = String(comparisons.length);
   $('#top-count').textContent = `${all.length} checked offers`;
+  $('#method-time').textContent = checkedLabel(checkedAt);
+  $('#top-time').textContent = checkedLabel(checkedAt, true);
   $('#source-list').innerHTML = sourceHtml(sources);
+  renderComparisons();
   render();
-  const jump = new URLSearchParams(location.search).get('jump');
-  if (jump === 'board' || jump === 'method' || jump === 'more') {
-    const target = jump === 'more' ? grid.children[7] : document.getElementById(jump === 'board' ? 'deals' : 'method');
-    if (target) requestAnimationFrame(() => {
-      const top = target.getBoundingClientRect().top + window.scrollY - 6;
-      window.scrollTo(0, Math.max(0, top));
-    });
+
+  if (['finder', 'board', 'compare', 'method'].includes(jump)) {
+    requestAnimationFrame(() => document.getElementById(jump)?.scrollIntoView({ block: 'start' }));
   }
 
   queryInput.addEventListener('input', (event) => { state.query = event.target.value; render(); });
@@ -125,19 +170,13 @@ function init() {
   storeSelect.addEventListener('change', (event) => { state.store = event.target.value; render(); });
   minimumSelect.addEventListener('change', (event) => { state.minimum = Number(event.target.value); render(); });
   sortSelect.addEventListener('change', (event) => { state.sort = event.target.value; render(); });
-
-  document.querySelectorAll('[data-quick]').forEach((button) => {
-    button.addEventListener('click', () => {
-      state.quick = state.quick === button.dataset.quick ? 'all' : button.dataset.quick;
-      render();
-    });
-  });
-
-  $('#reset').addEventListener('click', () => {
-    Object.assign(state, { query: '', category: 'all', store: 'all', minimum: 0, quick: 'all', sort: 'score' });
+  document.querySelectorAll('[data-quick]').forEach((button) => button.addEventListener('click', () => {
+    state.quick = state.quick === button.dataset.quick ? 'all' : button.dataset.quick;
     render();
-  });
-
+  }));
+  $('#saved-filter').addEventListener('click', () => { state.quick = state.quick === 'saved' ? 'all' : 'saved'; render(); });
+  $('#reset').addEventListener('click', resetFilters);
+  $('#empty-reset').addEventListener('click', resetFilters);
   activeFilters.addEventListener('click', (event) => {
     const button = event.target.closest('[data-clear]');
     if (!button) return;
@@ -149,15 +188,15 @@ function init() {
     if (key === 'quick') state.quick = 'all';
     render();
   });
-
   grid.addEventListener('click', (event) => {
-    const button = event.target.closest('[data-detail]');
-    if (button) openDetail(button.dataset.detail);
+    const detail = event.target.closest('[data-detail]');
+    const compare = event.target.closest('[data-compare]');
+    const save = event.target.closest('[data-save]');
+    if (detail) openDetail(detail.dataset.detail);
+    else if (compare) openComparison(compare.dataset.compare);
+    else if (save) toggleSaved(save.dataset.save);
   });
-
-  dialog.addEventListener('click', (event) => {
-    if (event.target === dialog) dialog.close();
-  });
+  dialog.addEventListener('click', (event) => { if (event.target === dialog) dialog.close(); });
 }
 
 init();
