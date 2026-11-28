@@ -11,6 +11,7 @@ for (const name of ['app', 'screenshots', 'dossier.json']) {
   rmSync(join(output, name), { recursive: true, force: true });
 }
 // Copy only the shipped app and evidence; buildDossier inventories this exact output.
+// The clean output directory makes repeated harness runs byte-for-byte comparable.
 cpSync(join(root, 'app'), join(output, 'app'), { recursive: true });
 cpSync(join(root, 'screenshots'), join(output, 'screenshots'), { recursive: true });
 writeFileSync(join(output, 'dossier.json'), buildDossier(output, {
