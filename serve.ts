@@ -1,51 +1,50 @@
-import { readFileSync, statSync } from 'node:fs';
+// Local static server for app/ while testing and taking screenshots.
+// Node 22 standard library only: `node serve.ts --port 8080`.
+import { createReadStream, statSync } from 'node:fs';
 import { createServer } from 'node:http';
-import { extname, resolve, sep } from 'node:path';
+import { extname, join, normalize, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = resolve(fileURLToPath(new URL('./app', import.meta.url)));
-const portFlag = process.argv.indexOf('--port');
-const requestedPort = portFlag === -1 ? 8080 : Number(process.argv[portFlag + 1]);
-const port = Number.isInteger(requestedPort) && requestedPort > 0 && requestedPort < 65536 ? requestedPort : 8080;
-const mime = {
+const flags = process.argv.slice(2);
+const portFlag = flags.indexOf('--port');
+const requested = portFlag < 0 ? 8080 : Number(flags[portFlag + 1]);
+const port = Number.isInteger(requested) && requested > 0 && requested < 65536 ? requested : 8080;
+
+const types: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
-  '.mjs': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
   '.jpg': 'image/jpeg',
-  '.jpeg': 'image/jpeg',
-  '.webp': 'image/webp',
-  '.ico': 'image/x-icon',
-  '.woff2': 'font/woff2'
 };
 
 createServer((request, response) => {
-  let pathname;
+  let path: string;
   try {
-    pathname = decodeURIComponent(new URL(request.url ?? '/', 'http://localhost').pathname);
+    path = decodeURIComponent(new URL(request.url ?? '/', 'http://localhost').pathname);
   } catch {
-    response.writeHead(400).end('Bad request');
+    response.writeHead(400).end('bad path');
     return;
   }
-  if (pathname.endsWith('/')) pathname += 'index.html';
-  const file = resolve(root, `.${pathname}`);
+  if (path.endsWith('/')) path += 'index.html';
+  const file = resolve(join(root, normalize(path)));
   if (file !== root && !file.startsWith(root + sep)) {
-    response.writeHead(403).end('Forbidden');
+    response.writeHead(403).end('forbidden');
     return;
   }
   try {
-    if (!statSync(file).isFile()) throw new Error('Not a file');
-    const body = readFileSync(file);
+    const info = statSync(file);
+    if (!info.isFile()) throw new Error('not a file');
     response.writeHead(200, {
-      'content-type': mime[extname(file).toLowerCase()] ?? 'application/octet-stream',
-      'content-length': body.length,
-      'cache-control': 'no-store'
+      'content-type': types[extname(file).toLowerCase()] ?? 'application/octet-stream',
+      'content-length': info.size,
+      'cache-control': 'no-store',
     });
-    response.end(body);
+    createReadStream(file).pipe(response);
   } catch {
-    response.writeHead(404).end('Not found');
+    response.writeHead(404).end('not found');
   }
-}).listen(port, '127.0.0.1', () => console.log(`Receipt is on http://localhost:${port}`));
+}).listen(port, '127.0.0.1', () => console.log(`app/ on http://localhost:${port}`));
